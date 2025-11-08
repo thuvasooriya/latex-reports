@@ -1,0 +1,134 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Original Creator: RR
+% Modified by: PJ
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt,a4paper]{report}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage[figure,table]{totalcount}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{paralist}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage{longtable}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\graphicspath{{images/}}
+
+\newcommand{\patterncell}[3]{%
+  \begin{tikzpicture}[baseline=(current bounding box.center)]
+    \fill[#1] (0,0) rectangle (0.9,0.4);
+    \foreach \y in {0,0.05,...,0.9}{
+      \draw[#2, thick] (\y,0) -- +(0.4,0.4);
+    }
+    \node at (0.45,0.2) {#3};
+  \end{tikzpicture}%
+}
+
+\newcommand{\projtitle}{Chip Aware Instrument}
+\newcommand{\module}{EN4203}
+\newcommand{\groupnumber}{Group 4}
+
+\newcommand{\memberone}{Thuvaragan S.}
+\newcommand{\membertwo}{Sundarbavan T.}
+\newcommand{\memberthree}{Silva M.K.Y.U.N.}
+\newcommand{\memberfour}{Wijethilake U.G.P.M.B.}
+
+\newcommand{\memberoneid}{210657G}
+\newcommand{\membertwoid}{210624E}
+\newcommand{\memberthreeid}{210609M}
+\newcommand{\memberfourid}{210724K}
+
+\newcommand{\supervisorone}{Dr. Ajith Pasqual}
+\newcommand{\supervisortwo}{Dr. Chamira Edussooriya}
+
+\newcommand{\industryone}{Mr. Manusha Wijekon (Aevocode)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \textbf{\large{Department of Electronic and Telecommunication Engineering}}\\
+    \textbf{\large{University of Moratuwa, Sri Lanka}}\\	
+		
+	  \vspace{0.5in}
+    \includegraphics[width=0.3\textwidth]{UoM_logo.png}\\
+    \vspace{0.5in}			
+			
+		\textbf{\Huge{\projtitle}}\\
+    \vspace{1.5in}
+		
+		\begin{minipage}{0.5\textwidth}
+			\begin{flushleft} \normalsize
+				\textsc{Supervisors:} \\[.2cm]
+				\supervisorone\\
+				\supervisortwo\\
+				\vspace{0.2cm}
+				\textsc{Industry Advisor:} \\[.2cm]
+				\industryone\\
+			\end{flushleft}
+		\end{minipage}
+		~	
+		\begin{minipage}{0.45\textwidth}
+			\begin{flushleft} \normalsize
+				\textsc{Members:\hfill \groupnumber}\\[.2cm] 
+				\memberone \hfill \memberoneid\\
+				\membertwo \hfill \membertwoid\\
+				\memberthree\hfill \memberthreeid\\
+				\memberfour\hfill \memberfourid\\
+			\end{flushleft}
+		\end{minipage}
+		
+    \vfill
+		\textbf{\large{Final Year Project Feasibility Report}}\\
+		\normalsize{Submitted in partial fulfillment of the requirements for the course module EN4203}\\
+    \vspace{0.5in}
+    \textbf{\normalsize{\today}}
+		
+\end{titlepage}
+
+\chapter*{Approval}
+\input{chapters/approval_supervisor}
+\setlength{\parskip}{0.4\baselineskip}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This feasibility study presents the Chip-Aware Instrument, a unified hardware/software platform designed to address critical challenges in integrated circuit (IC) development, configuration, testing, and verification. Traditional IC development workflows suffer from vendor-dependent ecosystems, requiring separate evaluation modules (EVMs) for each IC, leading to inflated prototyping costs, chaotic turnaround times, and high technical barriers. The proposed solution introduces a universal development board paired with intelligent software capable of adapting to a wide range of ICs from different vendors without requiring vendor-provided hardware or software. Key innovations include a novel domain-specific IC description language specification that structures IC details derived from datasheets, and an AI-powered transformer agent that automatically extracts and converts dense, poorly formatted vendor datasheets into machine-readable structured formats. The platform supports reliable real-time monitoring, signal verification, and automated workflow unification across diverse IC types, including analog-to-digital converters (ADCs), digital-to-analog converters (DACs), and phase-locked loops (PLLs). This study demonstrates the technical and economic feasibility of the proposed approach, targeting embedded engineers, hardware developers, research institutions, universities, startups, and industries operating in the growing test and measurement equipment market, projected to reach USD 47.01 billion by 2029.
+
+\tableofcontents
+\newpage
+
+\listoffigures
+\newpage
+
+\listoftables
+\newpage
+
+\chapter{Introduction}
+\input{chapters/introduction}
+
+\chapter{Literature Review}
+\input{chapters/literature_review}
+
+\chapter{Methodology}
+\input{chapters/methodology}
+
+\chapter{Discussion}
+\input{chapters/discussion}
+
+\chapter{Conclusion}
+\input{chapters/conclusion}
+
+\newpage
+\bibliography{chapters/references}
+\bibliographystyle{IEEEtran}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\end{document}

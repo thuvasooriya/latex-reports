@@ -1,0 +1,490 @@
+\section{Architecture and Selections}
+\subsection{System Architecture}
+
+The development of the chip-aware instrument follows a phased prototyping methodology to ensure both rapid development and production-ready robustness. This approach consists of two distinct architectural phases: an initial Python-based prototyping system for proof-of-concept validation, followed by a final embedded system architecture for deployment.
+
+\subsubsection{Initial Prototyping Architecture}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{init_sys_arch.png}
+    \caption{Initial System Architecture Block diagram}
+    \label{fig:initsysarch}
+\end{figure}
+
+The initial system architecture, shown in Figure~\ref{fig:initsysarch}, is designed around a Python-centric development environment to accelerate the proof-of-concept phase and enable rapid iteration during feasibility validation. This architecture prioritizes development speed and flexibility over performance optimization.
+
+At the core of this phase is the \textbf{Python Core Software}, which serves as the central orchestration layer. The engineer interacts with the system through two primary interfaces: a \textbf{Command Line Interface (CLI)} for direct control and scripting, and an \textbf{IC Extended Description File} that defines the target IC specifications in a structured, human-readable format.
+
+The hardware layer in this phase utilizes the \textbf{KR260 FPGA development board} as the primary interfacing platform. This board provides multiple communication protocols including I2C, SPI, I2S, and PMOD expansion capabilities, along with integrated 4-channel DAC/ADC functionality. The board communicates with the host system via Ethernet and USB interfaces, enabling flexible connectivity during the prototyping phase.
+
+Three evaluation modules (EVMs) are connected to the KR260 board for testing different IC categories: the \textbf{TAC5112 EVM} (ADC chip), \textbf{MCF8329 EVM} (motor controller chip), and an external \textbf{AD9152 DAC board}. Additionally, an \textbf{Artix-7 FPGA} board is included to handle high-speed serial protocols such as SPI/I2C/I2S and JESD204B, which are critical for interfacing with high-performance data converters.
+
+This Python-based prototyping architecture enables rapid algorithm development, easy debugging, and quick reconfiguration, making it ideal for validating the core concepts of automated IC configuration and the transformer agent system before committing to embedded implementation.
+
+\subsubsection{Final System Architecture}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{sys_arch.png}
+    \caption{System Architecture Block diagram}
+    \label{fig:finsysarch}
+\end{figure}
+
+Following successful validation in the prototyping phase, the system transitions to the final architecture designed for production deployment, as illustrated in Figure~\ref{fig:finsysarch}. This architecture emphasizes performance, modularity, and maintainability while supporting multiple user interaction modalities.
+
+The final architecture introduces a more sophisticated user interaction layer. Engineers can interface with the system through three distinct methods: a \textbf{Qt/Web-based Graphical User Interface (GUI)} for visual configuration and monitoring, a \textbf{Command Line Interface} for scripting and automation, and an \textbf{Agent Interface} that enables programmatic control via AI-driven or automated workflows. These interfaces converge into the \textbf{Core Software} module, which serves as the central orchestration engine.
+
+A key innovation in the final architecture is the integration of the \textbf{Transformer Agent} subsystem, which processes unstructured IC datasheets from a database and automatically generates \textbf{machine-readable chip specifications}. These specifications are then consumed by the Core Software to configure the target ICs without manual intervention, significantly reducing setup time and human error.
+
+The hardware architecture maintains the dual-FPGA approach but with enhanced role definition. The \textbf{KR260 FPGA} continues to serve as the main interfacing hub, providing SPI/I2C/I2S connectivity and integrated 4-channel ADC/DAC capabilities. The \textbf{Artix-7 FPGA} is dedicated to handling high-speed serial protocols (SPI/I2C/I2S and JESD204B), which are essential for interfacing with high-performance data converters and real-time signal processing requirements.
+
+A crucial addition in the final architecture is the \textbf{Target Interface Board}, which acts as a modular adapter layer between the FPGAs and the device under test (DUT). This board provides flexible electrical interfacing and signal conditioning, enabling the system to support a wide range of IC packages and voltage levels. The system supports three primary target devices: the \textbf{AD9152 DAC board}, \textbf{TAC5112 Codec board}, and \textbf{MCF8329 Motor Controller board}, representing diverse application domains from data conversion to audio processing to motor control.
+
+Communication between the host system and the FPGAs is facilitated through both \textbf{Ethernet} and \textbf{USB} interfaces, providing redundancy and flexibility for different deployment scenarios. The architecture also supports both local operation (standalone embedded system) and remote operation (networked instrument control).
+
+
+
+\subsection{Software}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{soft_arch.png}
+    \caption{Software Architecture Block diagram}
+    \label{fig:softarch}
+\end{figure}
+
+The software architecture adopts a modular, layered design paradigm that separates concerns and promotes scalability, maintainability, and reusability. As illustrated in Figure~\ref{fig:softarch}, the architecture is organized into distinct functional layers, each with well-defined responsibilities and interfaces.
+
+\subsubsection{Core Software Layers}
+
+The architecture is built upon several key software components that work in concert to deliver the system functionality:
+
+\textbf{Application Binary Interface (ABI) and Model Context Protocol (MCP):} These foundational layers provide standardized interfaces for component communication. The ABI defines low-level binary interfaces for hardware-software interaction, while the MCP implements a higher-level protocol for inter-module communication, enabling loose coupling between components.
+
+\textbf{Core Manager:} This central orchestration module coordinates all system operations. It implements the main event loop, manages resource allocation, handles state transitions, and coordinates interactions between different subsystems. The Core Manager acts as the system's nervous system, ensuring proper sequencing of operations and maintaining overall system coherence.
+
+\textbf{Data Processing Engine:} Responsible for all signal processing, data transformation, and analysis operations. This module implements algorithms for signal conditioning, filtering, calibration, and measurement extraction. It interfaces with both the ADC/DAC systems and the measurement database to perform real-time data acquisition and processing.
+
+\textbf{Instrument Controller:} Manages the configuration and control of the target ICs and test instrumentation. This module interprets high-level test specifications and translates them into low-level register configurations and timing sequences. It maintains state information about the device under test and ensures proper initialization and shutdown sequences.
+
+\subsubsection{Data Storage and Configuration}
+
+Three specialized database components provide persistent storage and configuration management:
+
+\textbf{IC Description File:} A structured repository containing machine-readable specifications for supported ICs. These files are generated by the Transformer Agent and include register maps, timing constraints, electrical specifications, and configuration templates. The files use a domain-specific language designed for both human readability and machine parsing efficiency.
+
+\textbf{Config Store:} Maintains user-defined configurations, calibration data, and system preferences. This module implements versioning and rollback capabilities to support configuration management and debugging workflows.
+
+\textbf{Measurement Database:} Stores all acquired measurement data, test results, and analysis outputs. The database supports both real-time data streaming for live monitoring and historical data retrieval for post-processing and report generation.
+
+\subsubsection{Hardware Abstraction and Communication}
+
+The lower layers of the architecture provide hardware abstraction and communication services:
+
+\textbf{Hardware Abstraction Layer (HAL):} Provides a unified API for accessing FPGA peripherals and hardware resources. The HAL encapsulates all platform-specific details, enabling the upper software layers to remain hardware-agnostic. This layer implements drivers for SPI, I2C, I2S, JESD204B, GPIO, and other peripheral interfaces. It also handles interrupt management, DMA operations, and memory-mapped I/O access.
+
+\textbf{Device Registry:} Maintains a runtime catalog of all connected hardware components and their capabilities. This dynamic discovery mechanism enables the system to automatically detect and configure newly connected devices, supporting hot-plugging and flexible system configurations.
+
+\textbf{Communication Stack (TCP/UDP, USB):} Implements the network and USB communication protocols for host-to-FPGA data transfer. This layer provides reliable, high-throughput data streaming with flow control, error detection, and retry mechanisms. It supports both synchronous request-response patterns and asynchronous data streaming.
+
+\textbf{FPGA Interface Layer:} Serves as the bridge between the software stack and the FPGA hardware. This layer manages the FPGA configuration, register access, memory transactions, and timing synchronization. It abstracts the low-level details of FPGA interaction and presents a clean interface to the HAL.
+
+
+
+
+
+\subsection{Transformer Agent}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{transformer-agent.png}
+    \caption{Agent Block diagram}
+    \label{fig:tansformeragent}
+\end{figure}
+
+The transformer agent system is designed to automatically convert IC datasheets into machine-readable file format. We start with an IC datasheet in Portable Document Format (PDF). This goes through a PDF parsing and layout aqnalysis stage, which detects the structural components like headings, tables, and diagrams.\\
+
+Next, we perform content segmentation to break down the document into meaningful blocks like pinout descriptions, electrical specifications, timing diagrams etc. These segments are passed into our parameter extraction module, which uses a machine learning model to identify and extract key values — like register settings, timing constraints, and voltage level.\\
+
+The extracted parameters are then validated, optionally corrected by a human-in-the-loop, and stored in an IC Parameter Database. Finally, the values are automatically inserted into a template to produce the IC configuration file.\\
+
+To support parameter extraction, we propose two different Machine Learning approaches:
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}[c]{0.27\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ai-ml-model-opton2.png}
+        \label{fig:image1}
+    \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}[c]{0.25\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ai-ml-model.png}
+        \label{fig:image2}
+    \end{minipage}
+    \captionsetup{width=0.8\linewidth}
+    \caption{Two different Approaches: Option 1 -- Traditional Semi-supervised Learning (left), Option 2 -- RAG Based LLM (right)}
+    \label{fig:combined_images}
+\end{figure}
+
+Option 1 uses a semi-supervised learning model. We combine a small set of labeled datasheets with a large pool of unlabeled ones. Using a multimodal encoder and fine-tuning a model using a self-training loop. This approach is ideal if we want to train our own custom extractor, but it is time-consuming and resource heavy.\\
+
+Option 2 uses a Retrieval-Augmented Generation (RAG) pipeline, which leverages Large Language Models (LLM) like GPT. Here, we chunk the content, including both text and images. We then retrieve the relevant chunks and build prompts that are fed into a fine-tuned LLM to infer parameters.\\
+
+We are choosing \textbf{Option 2} because it enables faster deployment, leverages existing models, and requires less labelled training data compared to custom model training.
+
+
+        
+    \subsection{FPGA}  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{fpga_architec.png}
+    \caption{FPGA Architecture}
+    \label{fig:FPGA Architecture}
+\end{figure}
+
+
+The FPGA subsystem forms the hardware backbone of the \textit{Chip Aware Instrument}, enabling high-speed, reconfigurable interfacing between the software control system and the selected integrated circuits (ICs). The platform leverages two complementary FPGA boards, the \textbf{Xilinx KR260 Zynq UltraScale+} and the \textbf{Arty A7-100T (Artix-7)} to realize a distributed processing and verification architecture that balances high-speed control, flexibility, and cost efficiency.
+
+\subsubsection*{System Overview}
+
+Figure~\ref{fig:FPGA Architecture} illustrates the overall FPGA communication architecture.  
+The \textbf{KR260} serves as the primary processing and control unit, where the \textbf{Processing System (PS)} executes high-level tasks through the Linux-based PYNQ environment, while the \textbf{Programmable Logic (PL)} fabric handles real-time protocol-level operations such as SPI, I\textsuperscript{2}C, I2S, PDM, JESD204B, and PWM.  
+The \textbf{Arty A7-100T} acts as a peripheral expansion and protocol validation board, connected to the KR260 via PMOD-to-PMOD interconnects via SPI. This configuration enables rapid prototyping of peripheral logic and isolation of test subsystems during early development.
+
+The PC-based software interface communicates with the KR260 via \textbf{Ethernet} or \textbf{USB} using the \textit{CDF transfer protocol}. Once configuration data (CDF) is received, it is processed through PYNQ and transferred to the PL section, where logic modules interact directly with the connected ICs.
+
+\subsubsection*{FPGA Design Hierarchy}
+
+The FPGA subsystem is implemented as a modular architecture with three hierarchical layers:
+
+\begin{itemize}
+    \item \textbf{Application Layer (PS)} – Implements embedded control software within the ARM Cortex-A53 processor on the KR260. It handles high-level command processing, Ethernet communication, and PYNQ-based interfacing with the host PC.
+    \item \textbf{Protocol Layer (PL)} – Contains hardware logic for digital communication protocols (SPI, I\textsuperscript{2}C, JESD204B, and PWM). Custom IP blocks and Xilinx-provided IP cores are used for reliable timing and signal synchronization.
+    \item \textbf{Interface Layer (External)} – Consists of PMOD-based connections between KR260, Artix-7, and Evaluation PCBs. This layer provides physical connectivity to DAC, ADC, and motor control ICs, as well as optional expansion to analog interface boards.
+\end{itemize}
+
+\subsubsection*{KR260 Zynq UltraScale+ Implementation}
+
+The KR260 is the primary SoC-FPGA board used to manage both processing and logic control tasks.  
+Its architecture includes:
+\begin{itemize}
+    \item Quad-core ARM Cortex-A53 processor running embedded Linux (via PetaLinux).
+    \item 256k logic cells and 1.2k DSP slices for high-performance signal processing.
+    \item AXI interconnect fabric for PS–PL data exchange.
+    \item 4×Gigabit Ethernet, 4×USB 3.0, and multiple PMODs for peripheral interfacing.
+\end{itemize}
+
+Within the PL, communication is established through modular IP cores:
+\begin{itemize}
+    \item \textbf{SPI/I\textsuperscript{2}C Controller:} Handles low-speed register configuration for TAC5112 and MCF8329A ICs.
+    \item \textbf{JESD204B Transceiver:} Provides high-speed serial data transmission to the AD9152 DAC with deterministic latency via the AD9528 PLL.
+    \item \textbf{I2S, PDM:} Audio Serial interface with TAC5112.
+    \item \textbf{PWM Generator:} Controls motor driver signals and timing synchronization for MCF8329A validation.
+\end{itemize}
+
+The PS section uses PYNQ for real-time control and debugging. PYNQ’s Python runtime allows testing of FPGA logic through Jupyter notebooks, simplifying rapid validation of interfaces and waveform analysis.
+
+\subsubsection*{Arty A7-100T FPGA (Artix-7)}
+
+The Artix-7 board serves as a secondary test and development FPGA that complements the KR260 by supporting:
+\begin{itemize}
+    \item Communicate with AD9152 via JESD.
+\end{itemize}
+The Arty A7’s 101,440 logic cells, 240 DSP slices, and 10/100 Mbps Ethernet interface make it an ideal lightweight testing environment for protocol and timing validation prior to full deployment on the KR260.
+
+\subsubsection*{FPGA–IC Communication Pathways}
+
+The FPGA communicates with the selected ICs through the following interface mappings:
+\begin{itemize}
+    \item \textbf{SPI:} Connects to AD9152 (DAC) for high-speed data transmission and configuration.
+    \item \textbf{I\textsuperscript{2}C:} Connects to TAC5112 (ADC) and MCF8329A (Motor Controller) for register configuration and monitoring.
+    \item \textbf{JESD204B:} Links the KR260 PL with AD9152 through deterministic clocking from the AD9528 PLL.
+    \item \textbf{I2S, PDM:} Send audio data to TAC5112 for testing.
+    \item \textbf{PMOD–Artix-7 Bridge with I2C:} Inter FPGA communication
+\end{itemize}
+
+\subsubsection*{Development Workflow}
+
+The FPGA development process involves:
+\begin{enumerate}
+    \item \textbf{Design Synthesis:} Using Xilinx Vivado 2022.2 for IP integration, synthesis, and implementation.
+    \item \textbf{Embedded Software Development:} Using Xilinx Vitis for PS firmware and driver creation.
+    \item \textbf{System Integration:} Building PYNQ overlays to combine PS software control with PL hardware operations.
+    \item \textbf{Verification and Debugging:} Conducting simulation, hardware-in-the-loop (HIL) testing, and on-board signal probing via logic analyzers and oscilloscopes.
+\end{enumerate}
+
+The dual-FPGA configuration offers both scalability and modularity in testing complex IC interfaces. The KR260 board, with its hybrid SoC architecture, acts as the intelligent controller and communication hub, while the Artix-7 board supports rapid prototyping and isolated validation.  
+Together, these components form a robust and flexible testbed for implementing the Chip-Aware Instrument’s reconfigurable and vendor-agnostic IC evaluation framework.
+
+    
+    \subsection{Interfacing Expansion}
+        As all the signals that are usable by the FPGA needs to be digital, we need a separate extension in order to give out and get in analog signals. For this we make an Interfacing Expansion PCB consisting of an Analog to Digital Converter (ADC) to sense 4 lines of analog inputs, and a Digital to Analog Converter (DAC) to give out 4 analog outputs. The data lines going to these ICs will be routed through the Peripheral Module (PMOD) ports given in the FPGA. Further, this expansion board will have a Phase Locked Loop (PLL) in order to provide a better quality clock signal with lesser jitter and phase noise to these ICs than when clock is provided from the FPGA.\cite{vallenilla2024practical}\\
+
+        Here for the DAC, we have narrowed down the search for 3 ICs -- AD9767, DAC1401-D125, and DAC2904 considering their suitability to our requirements. Each of the ICs uses Parallel Complementary Metal-Oxide Semiconductor (CMOS) interfaces have a sample rate of 125 mega-samples per second (MSPS), which by the Nyquist-Shannon sampling theory will have a bandwidth of 62.5 MHz\cite{shannon}. From these, we chose AD9767 due to its better signal-to-noise ratio (SNR).
+
+        \begin{table}[H]
+            \centering
+            \begin{tabular}{|c|*{3}{>{\centering\arraybackslash}p{0.2\textwidth}|}}
+                \hline
+                \textbf{Feature} & \textbf{AD9767}\cite{dat_AD9767} & \textbf{DAC1401D125}\cite{dat_DAC1401D125} & \textbf{DAC2904}\cite{dat_DAC2904}\\
+                \hline
+                Channels & 2 & 2 & 2\\
+                \hline
+                Resolution (bits) & 14 & 12 & 14\\
+                \hline
+                Sample rate (MSPS) & 125 & 125 & 125\\
+                \hline
+                SNR (dB) & 82 & 78 & 78\\
+                \hline
+                Interface & Parallel CMOS & Parallel CMOS & Parallel CMOS\\
+                \hline
+            \end{tabular}
+            \caption{DAC ICs that were chosen to the expansion}
+            \label{tab:ic_dac}
+        \end{table}
+  
+        Similarly for the ADC, we have narrowed down the search for 3 ICs -- LTM9012, ADC3444, and LTC2175-14 considering their suitability to our requirements. These too have a sample rate of 125 MSPS. From these, we chose AD3444 as this is a Parallel Low Voltage Differential Signalling (LVDS) IC which allows us more data throughput, which will be more limited if we used Serial LVDS\footnote{For example: If PMOD port can support 200MHz, in Serial communication in case where we use 8 bits of a resolution, data rate would be 25 MSPS, whereas if it was Parallel communication it would be 200 MSPS}.
+
+        \begin{table}[H]
+            \centering
+            \begin{tabular}{|c|*{3}{>{\centering\arraybackslash}p{0.2\textwidth}|}}
+                \hline
+                \textbf{Feature} & \textbf{LTM9012}\cite{dat_LTM9012} & \textbf{ADC3444}\cite{dat_AD3444} & \textbf{LTC2175-14}\cite{dat_LTC2175-14}\\
+                \hline
+                Channels & 4 & 4 & 4\\
+                \hline
+                Resolution (bits) & 14 & 14 & 14\\
+                \hline
+                Sample rate (MSPS) & 125 & 125 & 125\\
+                \hline
+                SNR (dB) & 78 & 87 & 88\\
+                \hline
+                Interface & Serial LVDS & Parallel LVDS & Serial LVDS\\
+                \hline
+            \end{tabular}
+            \caption{ADC ICs that were chosen to the expansion}
+            \label{tab:ic_dac}
+        \end{table}
+
+        For the PLL too, we narrowed down the search to the 3 ICs -- AD9528, AD9517-3, and AD9545. From these, we chose AD9528 for the reasons that this IC has a lower jitter, a JESD204B System Reference Signal (SYSREF) which allows JESD204B Subclass 1 ICs to communicate with deterministic latency\cite{TI2012JESD204B}, and for the reason that this IC had been used by a previous year's team.
+
+        \begin{table}[H]
+            \centering
+            \begin{tabular}{|c|*{3}{>{\centering\arraybackslash}p{0.2\textwidth}|}}
+                \hline
+                \textbf{Feature} & \textbf{AD9528}\cite{dat_AD9528} & \textbf{AD9517-3}\cite{dat_AD9517-3} & \textbf{AD9545}\cite{dat_AD9545}\\
+                \hline
+                Outputs & 14 & 12 & 14\\
+                \hline
+                Max. Frequency (GHz) & 1.25 & 2 & 3.35\\
+                \hline
+                RMS Jitter (fs) & $\sim 200$ & $<400$ & $<250$\\
+                \hline
+                Configuration & I$^2$C/SPI & SPI & I$^2$C/SPI\\
+                \hline
+                JESD204B SYSREF & Yes & No & Yes\\
+                \hline
+            \end{tabular}
+            \caption{PLL ICs that were chosen to the expansion}
+            \label{tab:ic_dac}
+        \end{table}
+
+    \subsection{Mini Evaluation Boards}
+        To integrate the 3 chosen ICs into the chip aware instrument, they need to be in conditions where they are able to operate. For this, it requires the peripheral components that are required for its functions.\\
+        
+        However, as the voltage levels, required peripheral components, pinouts, and interfaces differ, we need a separate `Mini-Evaluation Module'  for each IC. In reality, one would require to make the PCB in a way that can be tested later. In absence of a PCB, this evaluation board can be used.
+
+        \subsubsection{TAC5112 Mini-Evaluation Board}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.9\linewidth]{Hardware Arch-TAC5112.drawio.png}
+                \caption{TAC5112 mEVB and Interfacing it with the hardware}
+                \label{fig:placeholder}
+            \end{figure}
+        
+        \subsubsection{AD9152 Mini-Evaluation Board}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.8\linewidth]{Hardware Arch-AD9152.drawio.png}
+                \caption{AD9152 mEVB and Interfacing it with the hardware}
+                \label{fig:placeholder}
+            \end{figure}
+        
+        \subsubsection{MCF8329A Mini-Evaluation Board}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.8\linewidth]{Hardware Arch-MCF8392A.drawio.png}
+                \caption{MCF8329A mEVB and Interfacing it with the hardware}
+                \label{fig:placeholder}
+            \end{figure}
+
+
+\section{Resources Requirements}
+\subsection{Hardware Resources}
+
+The development of the \textit{Chip Aware Instrument} requires a set of FPGA platforms, integrated circuits, and peripheral components to enable design, testing, and validation of the proposed system. The selected resources support both low-level hardware prototyping and high-level functional verification.
+
+\subsubsection{FPGA Development Platforms}
+\begin{itemize}
+    \item \textbf{KR260 FPGA Development Board} – Serves as the primary platform featuring the Zynq UltraScale+ MPSoC architecture. It enables high-performance communication interfaces such as SPI, I\textsuperscript{2}C, and JESD204B, providing PS--PL co-design capability through the PYNQ framework.
+    \item \textbf{Arty A7-100T (Artix-7)} – Used as a secondary FPGA platform for validating peripheral-level protocols and performing early hardware simulation. It offers multiple PMOD interfaces for rapid hardware interfacing and debugging.
+\end{itemize}
+
+\subsubsection{Integrated Circuits and Evaluation Modules}
+\begin{itemize}
+    \item \textbf{AD9152 (DAC)} – A high-speed digital-to-analog converter supporting JESD204B interface, used for high-speed signal generation and verification.
+    \item \textbf{TAC5112 (ADC)} – An analog-to-digital converter interfaced via SPI/I\textsuperscript{2}C, utilized for analog signal acquisition and conversion validation.
+    \item \textbf{MCF8329A (Motor Controller)} – A motor controller with integrated PWM and SPI/I\textsuperscript{2}C support, used to verify control-signal interfacing and closed-loop operation.
+    \item \textbf{IC Evaluation Modules (EVMs)} – Official evaluation boards for the above ICs to simplify prototyping, configuration, and signal observation.
+\end{itemize}
+
+\subsubsection{Peripheral and Support Components}
+\begin{itemize}
+    \item \textbf{Custom Prototype PCBs} – Designed to integrate multiple ICs and facilitate flexible interfacing for FPGA-based testing.
+    \item \textbf{Oscilloscope Probes and Measurement Accessories} – For waveform monitoring, bus verification, and debugging digital/analog interfaces.
+    \item \textbf{Miscellaneous Electronic Components} – Includes passive elements, connectors, headers, regulators, and PMOD accessories required for hardware integration.
+\end{itemize}
+
+\subsection{Software Resources}
+
+The software toolchain encompasses design, synthesis, and testing environments for FPGA development, as well as frameworks for software control and AI-based automation.
+
+\subsubsection{FPGA and Embedded Development Tools}
+\begin{itemize}
+    \item \textbf{Xilinx Vivado Design Suite (2022.2)} – Used for synthesis, implementation, IP integration, and timing analysis of FPGA designs.
+    \item \textbf{Xilinx Vitis and PetaLinux} – For developing the embedded software layer, enabling PS--PL communication and Linux-based deployment on KR260.
+    \item \textbf{PYNQ Framework} – Provides Python-based runtime for high-level FPGA control and testing via Jupyter notebooks.
+\end{itemize}
+
+\subsubsection{Software and Control Frameworks}
+\begin{itemize}
+    \item \textbf{Tauri Framework (Rust/JavaScript)} – Used for developing the GUI-based control software for configuring and monitoring ICs through the FPGA.
+    \item \textbf{Python and PyTorch Libraries} – Required for developing the transformer-based agent that automatically extracts IC metadata and generates Chip Description Files (CDFs).
+    \item \textbf{Git and GitHub} – Version control and collaborative code management across software, firmware, and documentation repositories.
+\end{itemize}
+
+\subsubsection{Optional Simulation and Analysis Tools}
+\begin{itemize}
+    \item \textbf{MATLAB / Simulink} – For performing signal analysis, waveform synthesis, and system-level simulation of high-speed interfaces such as JESD204B and PWM.
+\end{itemize}
+
+\subsection{Contingency and Backup Resources}
+
+To ensure smooth project progression, the following contingency measures and alternative resources are considered:
+\begin{itemize}
+    \item \textbf{Alternative FPGA Platform:} KV260 board can be used if the KR260 is unavailable or incompatible with specific IP requirements.
+    \item \textbf{Software Fallback:} A command-line based configuration and testing tool can replace the GUI for debugging and quick validation.
+    \item \textbf{Functional Scope Adjustment:} System functionality may be limited to essential interfaces during initial validation to maintain milestone adherence.
+\end{itemize}
+
+\section{Budget}
+
+The project budget outlines the estimated cost of the major hardware and prototyping resources required for the implementation and validation of the \textit{Chip Aware Instrument}.  
+The estimation is based on current market prices for FPGA platforms, IC evaluation modules, and supporting accessories.
+
+\begin{table}[H]
+\centering
+\caption{Estimated Project Budget}
+\begin{tabular}{|p{5cm}|p{7cm}|c|}
+\hline
+\rowcolor{gray!20}\textbf{Item} & \textbf{Description} & \textbf{Cost (USD)} \\ \hline
+KR260 FPGA Development Board & Primary FPGA platform featuring Zynq UltraScale+ MPSoC with multiple high-speed I/O interfaces for SPI, I\textsuperscript{2}C, and JESD204B testing. & 350 \\ \hline
+Arty A7-100T (Artix-7) & Secondary FPGA platform used for peripheral-level testing, IP validation, and early-stage simulations. & 300 \\ \hline
+Evaluation Modules (MCF8329A and TAC5112) & Official IC evaluation boards to simplify hardware testing, configuration, and validation. & 875 \\ \hline
+Custom Prototype PCBs (×4) & Fabricated for interconnecting selected ICs, providing flexible prototyping capability. & 60 \\ \hline
+Integrated Circuits (AD9152, TAC5112, MCF8329A) & Primary ICs selected for DAC, ADC, and motor control validation. & 100 \\ \hline
+Oscilloscope Probe (100 MHz) & Used for observing analog and digital waveforms during debugging and verification. & 15 \\ \hline
+Electronic Components and Accessories & Passive components, connectors, PMOD headers, and regulators for integration and assembly. & 50 \\ \hline
+\rowcolor{gray!10}\textbf{Total Estimated Cost} &  & \textbf{1750} \\ \hline
+\end{tabular}
+\label{tab:budget}
+\end{table}
+
+\vspace{0.5em}
+\noindent
+The total project cost is estimated at approximately \textbf{USD 1750}.  
+A 20\% contingency margin is reserved to accommodate potential component availability issues or cost variations during procurement.
+
+\vspace{0.5em}
+\noindent
+This budget ensures adequate allocation for FPGA hardware, IC evaluation modules, and prototype development resources necessary to achieve all project milestones.
+
+\section{Task Delegation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{taskdelegation.png}
+    \caption{Task Delegation}
+    \label{fig:task_delegation}
+\end{figure}
+
+
+The task delegation plan outlines the responsibilities distributed among the four team members to ensure balanced contribution and specialization across the project domains: Chip-level implementation, FPGA development, LLM and AI integration, and software framework development.
+
+\subsection*{Summary of Responsibilities}
+
+\begin{itemize}
+    \item \textbf{Thuvaragan S.} – Focuses on software-side development including ICED DSL creation, core library API/ABI/MCP interfaces, and partial FPGA protocol verification. Also contributes to the overall system integration and testing framework.
+    
+    \item \textbf{Sundarbavan T.} – Leads the LLM and AI component of the project, including transformer-based datasheet parsing, PDF preprocessing, and dataset curation for automatic Chip Description File (CDF) generation.
+    
+    \item \textbf{Wijethilaka U.G.P.M.B.} – Responsible for FPGA design and implementation, including protocol IP integration (SPI, I\textsuperscript{2}C, JESD204B, PWM), data transfer synchronization, and verification of PL–PS communication. Also manages firmware development and signal interface design.
+    
+    \item \textbf{Silva M.K.Y.U.N.} – Handles IC-level implementation and verification, including IC functional review, EVM-based testing, PCB design with unified IC interface, and FPGA–IC integration testing.
+\end{itemize}
+
+\vspace{0.5em}
+\noindent
+The delegation ensures that each subsystem — chip-level hardware, FPGA logic, AI-based datasheet parsing, and the software control framework — progresses concurrently and integrates seamlessly toward the final unified platform.
+
+\section{Timeline}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{timeline.png}
+    \caption{Timeline}
+    \label{fig:timeline}
+\end{figure}
+
+
+The project timeline, illustrated in Figure~\ref{fig:timeline}, spans from \textbf{April 2025 to May 2026} and is structured into distinct work packages, ensuring systematic progress across research, design, development, and validation phases.  
+Each stage is designed to overlap where cross-domain collaboration between software, FPGA, and chip-level teams is required.
+
+\vspace{0.5em}
+\noindent
+The overlapping structure of the timeline allows parallel progress among hardware, software, and AI development streams, promoting continuous integration and risk mitigation across the project lifecycle.
+
+\setlength{\parskip}{0\baselineskip}
+\section{Project Deliverables}
+The \textit{Chip Aware Instrument} project aims to produce a complete, modular hardware–software platform capable of configuring, testing, and validating programmable integrated circuits.  
+The major deliverables are summarized as follows:
+
+\subsection*{1. IC Description Language (ICED)}
+A domain-specific language (DSL) designed to represent IC metadata in a structured, machine-readable form.  
+It enables dynamic configuration, conditional register mapping, and type-safe representation of chip functionalities derived from datasheets.
+
+\subsection*{2. Hardware Prototype}
+A physical FPGA-based test platform capable of interfacing with selected ICs such as AD9152, TAC5112, and MCF8329A.  
+The prototype will include custom PCB connections, allowing dynamic reconfiguration through programmable logic and communication protocols (SPI, I\textsuperscript{2}C, JESD204B, PWM).
+
+\subsection*{3. Core Software Library}
+A modular software layer that manages hardware abstraction, device communication, and high-level API functions.  
+This library will serve as the foundation for interfacing the PC-based control system with the FPGA firmware, ensuring consistency between hardware logic and software workflows.
+
+\subsection*{4. FPGA Firmware}
+Custom FPGA firmware implementing communication interfaces, timing control, and real-time data acquisition.  
+It will include IP cores and custom HDL modules responsible for SPI, I\textsuperscript{2}C, and JESD204B communication, along with clock and synchronization logic.
+
+\subsection*{5. Interface Software}
+A GUI-based software tool built using the Tauri framework for configuring, monitoring, and visualizing IC behavior.  
+This interface bridges the hardware prototype with the software control environment, providing real-time data visualization and user interaction.
+
+\subsection*{6. Transformer Agent}
+An AI-powered model built upon transformer architectures to automatically extract IC configuration details and register mappings from datasheets.  
+It generates structured Chip Description Files (CDFs) in alignment with the ICED language specification, enabling rapid integration of new ICs into the system.
+\\
+
+Collectively, these deliverables establish a scalable and intelligent development ecosystem for chip-aware instrumentation, bridging the gap between FPGA-based testing and automated datasheet understanding.
+\setlength{\parskip}{0.5\baselineskip}

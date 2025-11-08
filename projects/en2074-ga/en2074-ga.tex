@@ -1,0 +1,127 @@
+\documentclass{template}
+\usepackage{graphicx,parskip,appendix,float}
+\usepackage[ruled] {algorithm2e}
+\usepackage{url,amsmath,amssymb,fancybox,listings,pdfpages,caption,multicol,datetime,rotating, booktabs}
+\usepackage[pagebackref=false,pdffitwindow=true]{hyperref}
+\usepackage{csquotes}
+\usepackage{fontspec}
+\usepackage{matlab-prettifier}
+\usepackage{hyperref}
+\usepackage[style=authoryear,backend=bibtex]{biblatex}
+\usepackage{titlesec}
+% \usepackage{showframe}
+
+% \setmainfont{Times New Roman}
+% \setsansfont{Arial}
+\setmonofont{JetBrainsMono}[
+    Path=../../shared/assets/fonts/JBM/,
+    Scale=0.85,
+    Extension = .ttf,
+    UprightFont=*-Regular,
+    BoldFont=*-Bold,
+    ItalicFont=*-Italic,
+    BoldItalicFont=*-BoldItalic
+    ]
+
+
+% \addbibresource{thesis.bib}
+
+% metadata stuff
+\hypersetup{
+    pdftitle    = {},
+    pdfauthor   = {},
+    % pdfsubject  = {210657G},
+    % pdfkeywords = {enet, segnet, cnn},
+    colorlinks  = true, anchorcolor = blue, filecolor = blue, urlcolor = blue,
+    linkcolor   = colIdentifier,    %NOTE: change (blue) to (colIdentifier) to have links within the document in Black
+    citecolor   = colIdentifier,    %NOTE: change (blue) to (colIdentifier) to have citation links within the document in Black
+}
+
+% colors
+\definecolor{colBackGrnd}{rgb}{1,1,0.9}
+\definecolor{colKeys}{rgb}{0,0,1}
+\definecolor{colIdentifier}{rgb}{0,0,0}
+\definecolor{colComments}{rgb}{0,.5,0}
+\definecolor{colString}{rgb}{0,0,1}
+\definecolor{colWhite}{rgb}{1,1,1}
+
+\newcommand{\MyHookSign}{\hbox{\ensuremath\hookleftarrow}}
+
+\newtheorem{Theorem}{Theorem}
+\newtheorem{Proposition}[Theorem]{Proposition}
+\newtheorem{Lemma}[Theorem]{Lemma}
+\newtheorem{Proof}[Theorem]{Proof}
+\newtheorem{Remark}[Theorem]{Remark}
+\newtheorem{Claim}[Theorem]{Claim}
+\newtheorem{Example}[Theorem]{Example}
+\newtheorem{Definition}[Theorem]{Definition}
+
+% code with syntax highlight listing
+\lstset{%
+    float=H,
+    basicstyle=\ttfamily,
+    identifierstyle=\color{colIdentifier},
+    keywordstyle=\color{colKeys}, %
+    stringstyle=\color{colString},
+    commentstyle=\color{colComments}, %
+    % columns=flexible,
+    columns=fullflexible,
+    tabsize=2,
+    % frame=single,
+    framexleftmargin=5pt,
+    framerule=0pt,
+    frame=tb,
+    extendedchars=true, %
+    showspaces=false,
+    showstringspaces=false,
+    % numbers=left, %
+    numberstyle=\footnotesize,
+    breaklines=true,
+    prebreak={\space\MyHookSign},
+    language=Python,
+    backgroundcolor=\color{colBackGrnd},
+    breakautoindent=true, %
+    captionpos=b%
+} %\hypersetup{colorlinks=true, citecolor=\color{colIdentifier}}
+
+
+\titleformat{\chapter}{\huge\bfseries}{\chaptername\ \thechapter}{0pt}{\vskip 10pt\raggedright}%
+% Alter <after-sep> in the macro below to vary the separation after the \chapter title.
+\titlespacing{\chapter}{0pt}{-20pt}{10pt}% \titlespacing{<command>}{<left>}{<before-sep>}{<after-sep>}[<right>]
+\sloppy %NOTE: To ensure the Right Hand Margin is used (Especially for long URLS)
+%NOTE: END of the document configuration settings
+
+\begin{document}
+\DeclareGraphicsExtensions{.jpg,.png,.gif,.pdf}
+
+% define these stuff
+\title{Simulation Assignment Report}
+\author{THUVARAGAN S. 210657G \\ WANNIARACHCHI W.A.D.N.M. 210679B}
+\subtitle{Eye diagrams and Equalization}
+\modulecode{EN2074}
+\modulename{Communication Systems Engineering}
+\degreetitle{Bachelor of Science in Engineering}
+\rpttype{BSc Eng}
+\dept{Department of Electronic and Telecommunication Engineering}
+\institute{University of Moratuwa}
+
+
+% document begins
+\beforeabstract
+% \include{chapters/abstract}
+\afterabstract
+\tableofcontents
+% \listofalgorithms   %NOTE: Will generate a list of Algorithms in the Table of Contents Section
+% \lstlistoflistings  %NOTE: Will generate a list of Program Listings in the Table of Contents Section
+
+
+\include{chapters/report}
+
+% \footnotesize  %NOTE: reduced the size of the text for the bibliography
+% NOTE: set the style for the bibliography and display the references used within the document
+% \printbibliography
+% \normalsize
+
+\appendix
+\include{chapters/appendix}
+\end{document} %NOTE: END of document, nothing after this point

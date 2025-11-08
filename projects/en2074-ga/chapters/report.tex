@@ -1,0 +1,230 @@
+\chapter{Lab Report}\label{ch:intro}
+\pagenumbering{arabic} \setcounter{page}{1}
+
+The document outlines lab report for the simulation assignment in which MATLAB was utilized for the simulation purposes
+
+\section{Task 1 \\Generation of Eye Diagrams for Baseband 2-PAM Signaling with Different Pulse Shaping Filters}
+\subsection{Generation of an Impulse Train Representing BPSK Symbols}
+A random binary sequence of 1000 bits was generated, representing BPSK symbols (0s and 1s). These symbols were then converted to -1s and 1s, respectively, to represent a 2-PAM signal. This sequence of symbols was then used to create an impulse train by assigning a single impulse to each symbol, with appropriate spacing between consecutive impulses determined by the sampling frequency of 100 Hz.
+
+To prepare the impulse train for further processing, it was upsampled to match the sampling frequency of 100 Hz. This upsampling process involved inserting (samp\_freq - 1) zeros between consecutive symbols in the original impulse train, where samp\_freq is the sampling frequency. The resulting upsampled impulse train had a higher resolution and could be used for subsequent operations, such as convolution with pulse shaping filters.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/1}
+\caption{BPSK impulse train}
+% \label{fig:using:segnetarchi}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/2}
+\caption{BPSK sampled Impulse train}
+% \label{fig:using:segnetarchi}
+\end{figure}
+
+\subsection{Obtaining the Transmit Signal by Convolving the Impulse Train with a Sinc Pulse Shaping Filter}
+
+The impulse train generated in the previous step was convolved with a sinc pulse shaping filter to limit the bandwidth of the signal and make it suitable for transmission. The sinc pulse has an ideal rectangular frequency response but an infinite time duration, which can lead to intersymbol interference (ISI) in practical systems.
+Pulse shaping plays a vital role in communication systems by ensuring efficient use of bandwidth, mitigating ISI and improving the signal quality.  
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/3.png}
+\caption{Sinc function}
+% \label{fig:using:segnetarchi}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/4.png}
+\caption{Impulse responce convolved Sinc pulse}
+% \label{fig:using:segnetarchi}
+\end{figure}
+
+\subsection{Generation of the Eye Diagram for the Transmit Signal with Sinc Pulse Shaping}
+The transmit signal obtained by convolving the impulse train with the sinc pulse shaping filter was used to generate an eye diagram. The eye diagrams visually demonstrate the impact of each pulse shaping filter on the transmitted signal.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/5.png}
+\caption{Eye diagram for Sinc pulse}
+% \label{fig:using:segnetarchi}
+\end{figure}
+
+\subsection{Repetition of Steps 1-3 for Raised Cosine Pulse Shaping Filters with Roll-off Factors of 0.5 and 1}
+
+To mitigate the ISI caused by the infinite time duration of the sinc pulse, the process was repeated for raised cosine pulse shaping filters with roll-off factors of 0.5 and 1. The roll-off factor determines the excess bandwidth and the trade-off between ISI and signal quality.
+   
+\textbf{(a)   Raised Cosine Pulse with 0.5 roll-off factor},
+\begin{figure}[H]
+\centering
+\includegraphics[width=420pt]{assets/6.png}
+\caption{Raised Cosine pulse shape with 0.5 roll-off}
+% \label{fig:using:segnetarchi}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=420pt]{assets/7.png}
+\caption{Impulse train convolved with Raised Cosine pulse shape with 0.5 roll-off}
+% \label{fig:using:segnetarchi}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/8.png}
+\caption{Eye diagram with Raised Cosine pulse shape with 0.5 roll-off}
+% \label{fig:using:segnetarchi}
+\end{figure}
+
+
+\textbf{(b)  Raised Cosine Pulse with 0.5 roll-off factor,}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/9.png}
+\caption{Raised Cosine pulse shape with 1 roll-off}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/10.png}
+\caption{Impulse train convolved with Raised Cosine pulse shape with 1 roll-off}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/11.png}
+\caption{Eye diagram with Raised Cosine pulse shape with 1 roll-off}
+\end{figure}
+
+\newpage
+
+\subsection{Comparison of Robustness with Respect to Noise, Sampling Time, and Synchronization Errors}
+By analyzing the eye diagrams generated for each pulse shaping filter (sinc, raised cosine with roll-off factors of 0.5 and 1), we can assess their relative robustness. A wider eye opening generally indicates better tolerance to noise and timing errors.
+
+Trade-offs and Optimal Choice:
+
+\begin{itemize}
+    \item \textbf{Sinc function:} Offers the highest bandwidth efficiency but may be more susceptible to noise and timing issues due to its infinite time duration.
+    \item \textbf{Raised Cosine Filter with roll-off factor 0.5:} Provides wider bandwidth compared to lower factors but may introduce some inter-symbol interference. However, it offers better noise tolerance due to narrower bandwidth and is more robust to sampling time errors and synchronization errors due to its shorter time duration.
+    \item \textbf{Raised Cosine Filter with roll-off factor 1:} Less susceptible to inter-symbol interference but has a narrower bandwidth and may be less robust to noise, sampling time errors, and synchronization errors.
+\end{itemize}
+ 
+The optimal choice depends on the specific trade-off between bandwidth efficiency and robustness required for the communication system. If bandwidth is a critical constraint, the sinc function might be preferred despite its lower robustness. However, for scenarios where noise and timing errors are a concern, a raised cosine filter with a higher roll-off factor (closer to 1) would be a more suitable choice, even if it comes at the cost of some bandwidth efficiency.
+
+\newpage
+
+\section{Task 2 \\Generation of Eye Diagrams for Baseband 2-PAM Signaling with Different Pulse Shaping Filters in the Presence of Additive White Gaussian Noise (AWGN)}
+
+In practical communication systems, the transmitted signal is often corrupted by various types of noise, including Additive White Gaussian Noise (AWGN). To evaluate the robustness of the system to noise, we repeat Task 1 in the presence of AWGN.
+
+AWGN is generated using the 'randn' function in MATLAB, which produces random samples from a normal distribution with zero mean and unit variance. The noise samples are scaled by the square root of the noise power to obtain the desired noise variance. The noise power is calculated as \(1/10^{0.1*SNR}\), which corresponds to an SNR of 10 dB.
+
+\subsection{Sinc function}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/12.png}
+\caption{Convolved Sinc pulse with noise}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/13.png}
+\caption{Eye diagram with noise (sinc pulse)}
+\end{figure}
+
+\subsection{Raised Cosine Pulse with 0.5 roll-off factor}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/14.png}
+\caption{Convolved signal with noise (0.5 roll-off factor)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/15.png}
+\caption{Eye diagram with noise (0.5 roll-off factor)}
+\end{figure}
+
+\subsection{Raised Cosine Pulse with 1 roll-off factor}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/16.png}
+\caption{Convolved signal with noise (1 roll-off factor)}
+
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/17.png}
+\caption{Eye diagram with noise (1 roll-off factor)}
+\end{figure}
+
+
+The eye diagrams generated with AWGN showcase how noise affects the signal for each pulse shaping filter. A decrease in the eye opening can be observed when compared to the noiseless diagrams from Task 1. Hence it reduces the robustness. The extent of this reduction will depend on the specific filter's characteristics.
+
+\begin{itemize}
+    \item \textbf{Sinc Filter:} The ideal sinc function, with its infinite time duration, is more susceptible to noise, leading to a significant decrease in the eye opening.
+\end{itemize}
+
+ \begin{itemize}
+     \item \textbf{Raised Cosine Filter with roll-off factor 0.5:} Raised cosine filters with a lower roll-off factor shows a smaller reduction in eye opening compared to the sinc filter due to their narrower bandwidth, which allows for some noise filtering.
+ \end{itemize}
+
+\begin{itemize}
+    \item \textbf{Raised Cosine Filter with roll-off factor 1:} A raised cosine filter with a higher roll-off factor offer slightly better noise tolerance due to its narrower bandwidth. However, the difference is much less significant compared to the lower roll-off factor raised cosine filter.
+\end{itemize}
+
+By analyzing the relative reduction in eye opening for each filter under the same noise level, we can determine which pulse shaping filter demonstrates the most robust performance against AWGN in a 2-PAM signaling system.
+
+\newpage
+\section{Task 3 \\Designing a zero-forcing (ZF) equalizer for a 3-tap multipath channel}
+
+\subsection{Subtasks 1 \(\rightarrow\) 10}
+
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=450pt]{assets/t3fig1.png}
+% % \caption{Convolved signal with noise (0.5 roll-off factor)}
+% % \label{fig:using:segnetarchi}
+% \end{figure}
+
+% \subsection*{10}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=450pt]{assets/t3fig2.png}
+% \caption{Eye diagram with noise (0.5 roll-off factor)}
+% \label{fig:using:segnetarchi}
+\end{figure}
+
+\subsection{Subtask 11 \\Discrepancy between the AWGN channel BER and the ZF equalized multipath channel}
+The discrepancy between the AWGN channel BER and the ZF-equalized multipath channel BER can be attributed to the nature of the ZF equalizer and its interaction with the channel noise.
+
+\begin{itemize}
+    \item {\textbf{Noise Enhancement:}} ZF equalizer amplifies the frequency components attenuated by the channel to compensate for the channel's effects. However, this amplification process also enhances the noise components present in those frequency regions. Consequently, the noise power at the equalizer output is increased, leading to a higher noise level and degraded BER performance compared to the AWGN channel.
+\end{itemize}
+
+ \begin{itemize}
+     \item \textbf{Noise Correlation:} The ZF equalizer assumes that the noise is white (uncorrelated) and Gaussian. However, after passing through the multipath channel, the noise becomes correlated due to the channel's frequency response. The ZF equalizer is not designed to handle correlated noise optimally, resulting in suboptimal performance compared to the AWGN channel, where the noise remains white.
+ \end{itemize}
+
+% · \textbf{Channel Nulls:} In a multipath channel, there may be frequency regions where the channel response has deep nulls or zeros. When the ZF equalizer attempts to compensate for these nulls by amplifying the corresponding frequency components, it can lead to significant noise enhancement and potential instability, further degrading the BER performance.
+
+ \begin{itemize}
+     \item \textbf{Equalizer Length:} The length of the ZF equalizer plays a crucial role in its performance. We have simulated different equalizer lengths (3, 5, 7, and 9 taps). As the equalizer length increases, the BER performance should generally improve, as longer equalizers can better compensate for the channel's effects. However, the improvement saturates at a certain point, and longer equalizers may also suffer from increased noise enhancement.
+ \end{itemize}
+
+% · \textbf{Finite Precision Effects:} In practical implementations, the ZF equalizer coefficients are represented with finite precision, which can lead to quantization errors and deviations from the ideal equalizer response. These effects can further contribute to the discrepancy between the theoretical and simulated BER performances.
+
+\subsection{Subtask 12 \\BER performance if OFDM was used instead of BPSK}
+
+If binary orthogonal signaling (OFDM) was used instead of BPSK in this scenario, the bit error rate (BER) performance would significantly improve. This is because OFDM is designed to combat the effects of multipath fading and intersymbol interference (ISI) more effectively than single-carrier systems like BPSK.
+
+The key advantages of OFDM over BPSK with a ZF equalizer in a multipath channel are,
+
+\begin{enumerate}
+    \item OFDM converts the frequency-selective fading channel into multiple flat fading subchannels, mitigating ISI within each subcarrier.
+    \item Equalization in OFDM is simpler, using a single-tap equalizer per subcarrier, avoiding noise enhancement issues of multi-tap equalizers like ZF which alone would increase the BER performance in our simulation.
+    \item The cyclic prefix in OFDM helps mitigate residual ISI and intercarrier interference caused by multipath propagation.
+    % \item OFDM inherently exploits frequency diversity by transmitting data across multiple subcarriers, providing robustness against frequency-selective fading.
+    \item Efficient equalization in OFDM using FFT/IFFT reduces computational complexity compared to time-domain equalization in single-carrier systems, which would increase the ability to incorporate error correcting systems without additional delays.
+\end{enumerate}
+
+In essence, OFDM's ability to handle multipath fading and ISI more effectively, along with its simpler equalization and frequency diversity benefits, would result in a better BER performance compared to the BPSK system with a ZF equalizer in the given multipath channel scenario.
